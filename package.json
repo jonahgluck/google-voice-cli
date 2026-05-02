@@ -15,6 +15,7 @@
     "proto"
   ],
   "scripts": {
+    "setup": "./bin/setup",
     "build": "tsc",
     "dev": "tsx src/cli.ts",
     "list": "tsx src/cli.ts list",

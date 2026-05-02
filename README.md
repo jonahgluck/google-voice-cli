@@ -17,12 +17,10 @@ It's both a CLI (`gv`) and a Node library (`import { send } from 'gv-sms'`).
 ## Quick start
 
 ```sh
-npm install
-npm run build
-
-# One-time setup: opens a browser to sign into Google, then installs an
-# autostart service (launchd on macOS, systemd --user on Linux).
-gv init
+git clone git@github.com:jonahgluck/google-voice-cli.git
+cd google-voice-cli
+./bin/setup     # installs deps, Chromium, builds, drops `gv` on PATH
+gv init         # interactive: sign in, install autostart service
 ```
 
 That's it. From now on:
@@ -32,6 +30,8 @@ gv send 415-555-1234 "hello"
 gv list
 gv read t.+14155551234
 ```
+
+`./bin/setup` is idempotent and safe to re-run.
 
 ## Why a daemon?
 

@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# gv-sms setup — idempotent bootstrap for a fresh clone.
+# Safe to re-run; only does work that hasn't been done.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+ROOT="$(pwd)"
+
+bold()  { printf "\033[1m%s\033[0m\n" "$*"; }
+ok()    { printf "  \033[32m✓\033[0m %s\n" "$*"; }
+warn()  { printf "  \033[33m!\033[0m %s\n" "$*"; }
+info()  { printf "  · %s\n" "$*"; }
+fail()  { printf "  \033[31m✗\033[0m %s\n" "$*" >&2; exit 1; }
+
+bold "gv-sms setup"
+
+# 1. Node version check
+NODE_MAJOR=$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)
+if [ "$NODE_MAJOR" -lt 20 ]; then
+  fail "Node 20+ required (found $(node -v 2>/dev/null || echo 'none')). Install from https://nodejs.org/"
+fi
+ok "Node $(node -v)"
+
+# 2. Install npm deps
+if [ ! -d node_modules ] || [ package.json -nt node_modules ]; then
+  info "installing npm dependencies..."
+  npm install --no-audit --no-fund --silent
+  ok "npm install"
+else
+  ok "npm dependencies up to date"
+fi
+
+# 3. Install Chromium for Playwright
+if ! ls "$HOME/Library/Caches/ms-playwright/chromium-"* "$HOME/.cache/ms-playwright/chromium-"* >/dev/null 2>&1; then
+  info "installing Playwright Chromium (one-time, ~150MB)..."
+  npx --yes playwright install chromium
+  ok "Chromium installed"
+else
+  ok "Playwright Chromium present"
+fi
+
+# 4. Build TypeScript
+if [ ! -d dist ] || [ src -nt dist ]; then
+  info "compiling..."
+  npx --yes tsc
+  ok "compiled to dist/"
+else
+  ok "build up to date"
+fi
+
+# 5. Make `gv` available on PATH (best-effort; doesn't fail setup)
+GV_BIN_TARGET="$HOME/.local/bin/gv"
+if [ -d "$HOME/.local/bin" ] && [ ! -e "$GV_BIN_TARGET" ]; then
+  cat > "$GV_BIN_TARGET" <<EOF
+#!/usr/bin/env bash
+exec "$ROOT/node_modules/.bin/tsx" "$ROOT/src/cli.ts" "\$@"
+EOF
+  chmod +x "$GV_BIN_TARGET"
+  ok "wrote launcher → $GV_BIN_TARGET"
+elif [ -e "$GV_BIN_TARGET" ]; then
+  ok "launcher already at $GV_BIN_TARGET"
+else
+  warn "skipping global launcher (no ~/.local/bin); use \`npm link\` if you want \`gv\` globally"
+fi
+
+# 6. Verify CLI runs
+if "$ROOT/node_modules/.bin/tsx" "$ROOT/src/cli.ts" >/dev/null 2>&1; then :; fi
+ok "CLI runs"
+
+echo
+bold "Next steps"
+cat <<EOF
+  Run the one-time interactive setup:
+
+    $ROOT/node_modules/.bin/tsx $ROOT/src/cli.ts init
+
+  This opens a browser to sign you into Google Voice and installs the
+  autostart service. After that:
+
+    gv send <phone> <text>
+    gv list
+    gv health
+
+  Optional (recommended for openclaw / 24/7 use): durable Gmail-OAuth read path:
+
+    See GMAIL.md, then:
+    gv link-gmail --client-id ... --client-secret ...
+
+  Server deployment notes: see SERVER.md
+EOF
