@@ -1,0 +1,22 @@
+node_modules
+dist
+
+# Cookie / credential artifacts
+cookies.json
+oauth.json
+.env
+.env.local
+.env.*.local
+
+# Local state directory
+.gv-sms/
+
+# Logs and scratch
+*.log
+scratch.*
+
+# OS / editor crud
+.DS_Store
+*.swp
+.idea/
+.vscode/

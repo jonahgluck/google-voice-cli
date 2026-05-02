@@ -1,0 +1,35 @@
+{
+  "name": "gv-sms",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "bin": {
+    "gv": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "proto"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/cli.ts",
+    "list": "tsx src/cli.ts list",
+    "read": "tsx src/cli.ts read"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.5.0",
+    "playwright": "^1.49.0",
+    "protobufjs": "^7.4.0",
+    "undici": "^7.2.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.11",
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}
