@@ -24,7 +24,7 @@
   "dependencies": {
     "better-sqlite3": "^11.5.0",
     "playwright": "^1.49.0",
-    "protobufjs": "^7.4.0",
+    "protobufjs": "^7.5.8",
     "undici": "^7.2.0"
   },
   "devDependencies": {
